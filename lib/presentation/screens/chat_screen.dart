@@ -10,6 +10,7 @@ import '../widgets/error_view.dart';
 import '../widgets/loading_view.dart';
 import '../widgets/message_bubble.dart';
 
+//main
 class ChatScreen extends StatelessWidget {
   final AppUser currentUser;
   final AppUser otherUser;
