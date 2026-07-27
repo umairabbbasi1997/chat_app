@@ -99,12 +99,14 @@ class ChatRemoteDataSourceImpl implements ChatRemoteDataSource {
   @override
   Future<void> deleteChat(String currentUserId, String otherUserId) async {
     final chatId = buildChatId(currentUserId, otherUserId);
+    // Fetch all messages in the conversation to delete them in a batch
     final messages = await firestore.collection('chats').doc(chatId).collection('messages').get();
 
     final batch = firestore.batch();
     for (var doc in messages.docs) {
       batch.delete(doc.reference);
     }
+    // Delete the parent chat document as well
     batch.delete(firestore.collection('chats').doc(chatId));
     await batch.commit();
   }

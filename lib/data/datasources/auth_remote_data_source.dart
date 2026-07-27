@@ -25,7 +25,9 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
     return firebaseAuth.authStateChanges().asyncMap((user) async {
       if (user == null) return null;
       
-      // Retry fetching profile a few times to handle race condition during sign up
+      // When a user signs up, there's a slight delay between the Auth account 
+      // creation and the Firestore document creation. We retry the profile 
+      // fetch a few times to handle this race condition.
       for (int i = 0; i < 3; i++) {
         final profile = await _fetchUserProfile(user.uid);
         if (profile != null) return profile;

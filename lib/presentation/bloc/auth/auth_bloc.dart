@@ -20,6 +20,10 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   final GetCurrentUser getCurrentUser;
 
   StreamSubscription<AppUser?>? _authSubscription;
+  
+  /// Flag to prevent [AuthStatusChanged] from triggering UI transitions 
+  /// during active sign-in/up processes (e.g., preventing home screen 
+  /// flash before sign-out during registration).
   bool _isProcessInProgress = false;
 
   AuthBloc({
@@ -38,7 +42,9 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
 
   Future<void> _onAppStarted(AppStarted event, Emitter<AuthState> emit) async {
     await _authSubscription?.cancel();
+    // Listen to the repository's auth stream to react to global login/logout events
     _authSubscription = authRepository.authStateChanges.listen((user) {
+      // Only emit status changes if we aren't in the middle of a manual auth process
       if (!_isProcessInProgress) {
         add(AuthStatusChanged(user));
       }
@@ -74,8 +80,11 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     emit(state.copyWith(status: AuthStatus.authenticating, successMessage: null));
     try {
       await signUpWithEmail(name: event.name, email: event.email, password: event.password);
-      // Automatically signed in by Firebase, so we sign out to fulfill "login to continue"
+      
+      // Firebase automatically signs in the user after creation. 
+      // To enforce a "Login to Continue" flow, we immediately sign out.
       await signOut();
+
       _isProcessInProgress = false;
       emit(state.copyWith(
         status: AuthStatus.unauthenticated,

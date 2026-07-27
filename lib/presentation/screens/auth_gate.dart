@@ -13,8 +13,10 @@ class AuthGate extends StatelessWidget {
     return BlocListener<AuthBloc, AuthState>(
       listenWhen: (previous, current) => previous.status != current.status,
       listener: (context, state) {
+        // When the user successfully authenticates or logs out, we clear the 
+        // navigation stack (e.g., closing Register or Profile screens) to 
+        // ensure the AuthGate's child (Login or UserList) is the root.
         if (state.status == AuthStatus.authenticated || state.status == AuthStatus.unauthenticated) {
-          // Clear navigation stack when auth status changes
           Navigator.of(context).popUntil((route) => route.isFirst);
         }
       },

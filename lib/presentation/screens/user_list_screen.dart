@@ -73,10 +73,12 @@ class UserListScreen extends StatelessWidget {
                     ),
                     itemBuilder: (context, index) {
                       final user = state.users[index];
+                      // Wrap in Dismissible to enable 'Swipe to Delete'
                       return Dismissible(
                         key: Key(user.uid),
-                        direction: DismissDirection.endToStart,
+                        direction: DismissDirection.endToStart, // Swipe Right to Left
                         confirmDismiss: (direction) async {
+                          // Show a confirmation dialog before proceeding with deletion
                           return await showDialog(
                             context: context,
                             builder: (context) => AlertDialog(
@@ -96,6 +98,7 @@ class UserListScreen extends StatelessWidget {
                           );
                         },
                         onDismissed: (direction) {
+                          // Dispatch the delete event after user confirms and swipes
                           context.read<UserListBloc>().add(DeleteChatRequested(
                                 currentUserId: currentUser!.uid,
                                 otherUserId: user.uid,
